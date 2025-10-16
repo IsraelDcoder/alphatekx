@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AlphatekX — AI Website Builder & Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; font-family:'Poppins',sans-serif; background:#0f172a; color:#e5e7eb; scroll-behavior:smooth;}
+  h1,h2,h3,h4 { color:#facc15; margin:10px 0;}
+  a { text-decoration:none; color:#e5e7eb; font-weight:600;}
+  a:hover { color:#7c3aed; transition:0.3s;}
+  section { padding:50px 20px; max-width:1000px; margin:auto; opacity:0; transform:translateY(50px); transition:0.6s ease-out;}
+  section.show { opacity:1; transform:translateY(0);}
+  input, textarea, select { width:100%; padding:10px; border-radius:8px; border:none; margin:10px 0; background:#1e293b; color:#e5e7eb; }
+  button { padding:10px 20px; border:none; border-radius:8px; background:#7c3aed; color:white; font-weight:bold; cursor:pointer; }
+  button:hover { background:#6d28d9; }
+  .btn.alt { background:#1e293b; color:#facc15; border:1px solid #7c3aed; }
+  .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+
+  header { position:sticky; top:0; background:rgba(15,23,42,0.95); backdrop-filter:blur(8px); padding:10px 20px; display:flex; justify-content:space-between; align-items:center; z-index:1000;}
+  .nav-links { display:flex; gap:15px; }
+  .hamburger { display:none; flex-direction:column; cursor:pointer; gap:4px; }
+  .hamburger div { width:25px; height:3px; background:#e5e7eb; }
+  @media (max-width:768px){
+    .nav-links { display:none; flex-direction:column; background:#0f172a; position:absolute; top:60px; right:0; width:200px; border-radius:8px; padding:10px; }
+    .nav-links.active { display:flex; }
+    .hamburger { display:flex; }
+  }
+
+  .hero { background: linear-gradient(rgba(15,23,42,0.7), rgba(15,23,42,0.7)), url("https://picsum.photos/1600/500") center/cover no-repeat; color:#facc15; padding:70px 20px; border-bottom:4px solid black; border-radius:12px; }
+  .hero p { color:#e5e7eb; }
+
+  .card { background:#1e293b; padding:20px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.5); margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); gap:20px; }
+
+  .modal { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; z-index:2000; }
+  .modal .box { background:#0f172a; padding:20px; border-radius:12px; width:92%; max-width:900px; max-height:86vh; overflow:auto; color:#e5e7eb; }
+  .hidden { display:none; }
+
+  iframe { width:100%; height:360px; border:1px solid #7c3aed; border-radius:12px; margin-top:10px; }
+  .img-thumb { max-width: 100px; height: auto; display: block; }
+  .ok { color: #22c55e; }
+  .bad { color: #ef4444; }
+
+  footer { background:#1e293b; color:#e5e7eb; text-align:center; padding:20px; margin-top:40px; border-radius:12px; }
+
+  /* New Tool Selection Grid */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .tool-card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, border-color 0.2s;
+    border: 2px solid transparent;
+  }
+  .tool-card:hover {
+    transform: translateY(-5px);
+    background: #151d2e;
+    border-color: #7c3aed;
+  }
+  .tool-card h4 {
+    color: #facc15;
+    margin: 5px 0 0 0;
+    font-size: 1.1em;
+  }
+  .tool-card p {
+    color: #94a3b8;
+    font-size: 0.8em;
+    margin: 5px 0 0 0;
+  }
+  .tool-card .icon {
+    font-size: 2em;
+    color: #7c3aed;
+  }
+  /* Tool Content Styles */
+  .tool-content {
+    margin-top: 20px;
+    padding: 20px;
+    background: #1e293b;
+    border-radius: 12px;
+    border: 1px solid #7c3aed;
+  }
+
+
+  /* File-to-Link Converter Styles */
+  .ftl-container { background:#1e293b; padding:20px; border-radius:12px; margin-top:20px; }
+  .ftl-container h4 { color:#facc15; }
+  .ftl-container input[type="file"] { margin:10px 0; padding:10px; width:100%; border-radius:8px; border:none; background:#0f172a; color:#e5e7eb; }
+  .ftl-container button { margin:5px 5px 10px 0; }
+  .ftl-container .url-output { background:#0f172a; color:#e5e7eb; padding:10px; border-radius:8px; word-break:break-all; }
+  .ftl-preview { max-width:100%; margin-top:10px; border-radius:8px; }
+
+  /* AI Assistant Chat Styles */
+  #aiAssistantTool header { background-color:#7c3aed; color:#fff; padding:10px; border-radius:8px; }
+  #aiAssistantTool #chat-container { background-color:#1e293b; padding:10px; border-radius:12px; }
+  #aiAssistantTool #chat-box { height:300px; overflow-y:auto; background:#0f172a; padding:10px; border-radius:8px; }
+  #aiAssistantTool .message.user { background:#22c55e; color:#fff; border-bottom-right-radius:0; margin-left:80px; margin-right:20px; padding:10px 14px; border-radius:12px; display:inline-block; }
+  #aiAssistantTool .message.bot { background:#e5e7eb; color:#0f172a; border-bottom-left-radius:0; margin-left:20px; margin-right:80px; padding:10px 14px; border-radius:12px; display:inline-block; font-style:italic; font-weight:bold; }
+  #aiAssistantTool #input-area { display:flex; gap:10px; margin-top:10px; }
+  #aiAssistantTool #user-input { flex:1; padding:10px; border-radius:20px; border:1px solid #7c3aed; background:#1e293b; color:#e5e7eb; }
+  #aiAssistantTool #send-btn { background:#7c3aed; width:45px; height:45px; border-radius:50%; cursor:pointer; color:#fff; font-size:18px; border:none; }
+  #aiAssistantTool #clear-btn { background:#facc15; color:#0f172a; border:none; padding:6px 10px; border-radius:8px; cursor:pointer; }
+  
+  /* AI Quiz Tool Styles for Dark Theme */
+  #quizTool .question-text { color: #facc15; }
+  #quizTool .answer-list li { background: #1e293b; color: #e5e7eb; border: 1px solid #1e293b; }
+  #quizTool .answer-list li:hover { background: #0f172a; border-color: #7c3aed; }
+  #quizTool .next-btn, #quizTool .submit-btn { background-color: #7c3aed; }
+  #quizTool .next-btn:hover, #quizTool .submit-btn:hover { background-color: #6d28d9; }
+  #quizTool .correct { background-color: #22c55e !important; color: #0f172a; }
+  #quizTool .incorrect { background-color: #ef4444 !important; color: white; }
+
+  /* Library Tool Styles for Dark Theme */
+  #libraryTool #searchContainer { 
+    display: flex; 
+    justify-content: center; 
+    margin-bottom: 20px; 
+    gap: 10px; 
+  }
+  #libraryTool #searchBar { 
+    width: 100%; 
+    max-width: 300px;
+    padding: 12px; 
+    border: 1px solid #7c3aed; 
+    border-radius: 8px; 
+    font-size: 16px; 
+    background-color: #0f172a;
+    color: #e5e7eb;
+  }
+  #libraryTool #searchBtn { 
+    padding: 12px 20px; 
+    border: none; 
+    background-color: #facc15; 
+    color: #0f172a;
+    border-radius: 8px; 
+    cursor: pointer; 
+    font-size: 16px; 
+    font-weight: 700;
+  }
+  #libraryTool #searchBtn:hover {
+    background-color: #eab308;
+  }
+  #libraryTool .books-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    padding-top: 10px;
+  }
+  #libraryTool .book-card {
+    background: #0f172a;
+    border: 1px solid #7c3aed;
+    padding: 15px;
+    border-radius: 8px;
+    width: 200px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  #libraryTool .book-card img {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    border: 1px solid #7c3aed;
+  }
+  #libraryTool .book-card h3 {
+    color: #facc15;
+    font-size: 16px;
+    margin: 5px 0;
+  }
+  #libraryTool .book-card button {
+    background-color: #7c3aed;
+    color: white;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 3px;
+    font-size: 14px;
+  }
+  #libraryTool .book-card button:hover {
+    background-color: #6d28d9;
+  }
+
+  /* --- NEW OPay Account Styling --- */
+  .opay-account {
+    background: #111827; /* Darker than card for contrast */
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 20px;
+    box-shadow: 0 0 15px rgba(124, 58, 237, 0.5); /* Subtle purple glow */
+    border: 2px solid;
+    border-image: linear-gradient(to right, #facc15, #7c3aed) 1; /* Gold to purple gradient border */
+    text-align: center;
+  }
+  .opay-account h4 {
+    color: #facc15;
+    margin-top: 0;
+    margin-bottom: 5px;
+    font-size: 1.5em;
+  }
+  .opay-account .account-number {
+    display: inline-block;
+    background: #0f172a; /* Deep blue background */
+    color: #fff; /* White text for number */
+    font-size: 1.8em;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 8px;
+    letter-spacing: 2px;
+    cursor: copy; /* Indicate it's copyable */
+    transition: background 0.2s;
+  }
+  .opay-account .account-number:hover {
+    background: #1e293b;
+  }
+  .opay-account p {
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 0.9em;
+  }
+  /* --- END OPay Styling --- */
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AlphatekX Technologies</h1>
+  <div class="hamburger" onclick="toggleMenu()">
+    <div></div><div></div><div></div>
+  </div>
+  <nav class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#requestForm">Request</a>
+    <a href="#builder">Website Builder</a>
+    <!-- Admin link removed from public UI -->
+  </nav>
+</header>
+
+<section id="home" class="hero show">
+  <h2>Get a unique website made by AI — after payment verification</h2>
+  <p>Request a website, pay ₦1000, send screenshot to WhatsApp, admin verifies and issues a one-time unlock code — then you generate your website.</p>
+</section>
+
+<section id="about" class="show">
+  <h3>About Us</h3>
+  <div class="card">
+    <p>AlphatekX Technologies is a digital company focused on making website creation simple. 
+     AlphatekX Technologies — Instant. Affordable. Limitless.
+
+Tired of slow, expensive, or complicated digital projects? AlphatekX is your all-in-one AI hub that turns your ideas into reality instantly. Just describe it, and our AI builds it—a professional website in clean, ready-to-use code.Imagine describing your dream website and seeing it built instantly. That’s AlphatekX. No coding, no delays—just AI-powered creation at lightning speed.
+
+Our 6-in-1 Digital Toolkit:
+
+1. AI Chat Assistant – Get answers, ideas, or expert advice anytime.
+
+
+2. File-to-Link Converter – Share large videos, pictures, or audio instantly.
+
+
+3. Code Minifier & Formatter – Make your website faster and cleaner.
+
+
+4. AlphatekX Library (PDF Search) – Instantly find books, reports, or research online.
+
+
+5. AI Quiz Tool – Challenge yourself and learn something new every day.
+
+
+6. ibrary - it can help you search for books faster .
+
+
+Save time, cut costs, and create anything you imagine. AlphatekX brings the future of digital creation to your fingertips!
+</p>
+  </div>
+</section>
+
+<section id="how" class="show">
+  <h3>How It Works</h3>
+  <div class="grid">
+    <div class="card"><h4>1. Describe</h4><p>Tell us what kind of website you want.</p></div>
+    <div class="card"><h4>2. Pay</h4><p>Send ₦1000 to our OPay account, take a screenshot of payment.</p></div>
+    <div class="card"><h4>3. Verify</h4><p>Send the screenshot on WhatsApp, admin approves your payment.</p></div>
+    <div class="card"><h4>4. Unlock</h4><p>Admin gives you a one-time approval code to unlock the builder.</p></div>
+    <div class="card"><h4>5. Generate</h4><p>Use the AI Website Builder to create your website instantly.</p></div>
+  </div>
+</section>
+
+<section id="pricing" class="show">
+  <h3>Pricing</h3>
+  <div class="card">
+    <h4>Basic Unlock</h4>
+    <p>💳 Price: <b>₦1000</b></p>
+    <p>This gives you one unlock code to access the builder and generate your website.</p>
+
+    <div class="opay-account">
+        <h4>Make Your Payment Here:</h4>
+        <p style="color:#e5e7eb;">Transfer **₦1000** to this **OPay** Account:</p>
+        <span class="account-number" onclick="copyOpayNumber()">70 3349 7264</span>
+        <p style="margin-top: 10px;">Tap the number to copy. Account Name: GOD'STIME AIGIOMAWU</p>
+    </div>
+    <p>More plans coming soon...</p>
+  </div>
+</section>
+
+<section id="faq" class="show">
+  <h3>Frequently Asked Questions</h3>
+  <div class="card">
+    <p><b>Q:</b> How do I pay?<br><b>A:</b> Transfer ₦1000 to our OPay account, then send proof on WhatsApp.</p>
+    <p><b>Q:</b> When will I get my code?<br><b>A:</b> Once admin verifies your payment, you’ll receive your unlock code immediately.</p>
+    <p><b>Q:</b> How many websites can I generate?<br><b>A:</b> Currently you can generate up to unlimited websites with your code.</p>
+  </div>
+</section>
+
+<section id="testimonials" class="show">
+  <h3>What People Say</h3>
+  <div class="grid">
+    <div class="card"><p>⭐ “This builder helped me launch my school website fast!” – John</p></div>
+    <div class="card"><p>⭐ “Easy to use and very cheap. I recommend it.” – Mary</p></div>
+    <div class="card"><p>⭐ “I couldn’t believe AI made my business site in minutes.” – Tunde</p></div>
+  </div>
+</section>
+
+<section id="contact" class="show">
+  <h3>Contact Us</h3>
+  <div class="card">
+    <p>📞 WhatsApp: <a href="https://wa.me/2347082479932" target="_blank">Chat with us</a></p>
+    <p>📧 Email: iamdan4live@gmail.com</p>
+    <p>Follow us on social media (coming soon!)</p>
+  </div>
+</section>
+
+<section id="requestForm" class="show">
+  <h3>Request a Website & Submit Payment Proof</h3>
+  <div class="card">
+    <label>Full Name</label>
+    <input id="requestName" placeholder="e.g., John Doe">
+    <label>Contact (Phone/Email)</label>
+    <input id="requestContact" placeholder="e.g., +2347012345678">
+    <label>Website Description</label>
+    <textarea id="requestDesc" rows="3" placeholder="Briefly describe the website you want"></textarea>
+    <label>Transaction ID</label>
+    <input id="txnId" placeholder="Optional">
+    <label>Upload Payment Screenshot</label>
+    <input id="proofFile" type="file" accept="image/*" />
+    <button onclick="sendToWhatsApp()">Send Request + Proof to WhatsApp</button>
+    <p id="submitStatus"></p>
+  </div>
+</section>
+
+<section id="builder" class="show">
+  <h3>AI Website Builder & Tools</h3>
+
+  <div class="card" id="lockedCard">
+    <p>To unlock, enter the <b>approval code</b> sent by admin via WhatsApp and your contact used for payment.</p>
+    <label>Approval Code</label>
+    <input id="accessCodeInput" placeholder="Enter approval code" />
+    <label>Contact</label>
+    <input id="accessContactInput" placeholder="Enter contact used" />
+    <button onclick="unlockBuilder()">Unlock Builder & Tools</button>
+  </div>
+
+  <div class="card hidden" id="toolSelectionCard">
+    <h4>Select a Tool</h4>
+    <p>Click on any card to open and use the tool.</p>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="openTool('builderCard')">
+        <div class="icon">💻</div>
+        <h4>AI Website Builder</h4>
+        <p>Generate a full website with AI.</p>
+      </div>
+      <div class="tool-card" onclick="openTool('fileLinkTool')">
+        <div class="icon">🔗</div>
+        <h4>File-to-Link Converter</h4>
+        <p>Upload files and get a public link.</p>
+      </div>
+      <div class="tool-card" onclick="openTool('aiAssistantTool')">
+        <div class="icon">💬</div>
+        <h4>AI Chat Assistant</h4>
+        <p>Chat with a helpful AI.</p>
+      </div>
+      <div class="tool-card" onclick="openTool('codeTool')">
+        <div class="icon">🔧</div>
+        <h4>Code Minifier/Formatter</h4>
+        <p>Clean or beautify your code.</p>
+      </div>
+      <div class="tool-card" onclick="openTool('quizTool')">
+        <div class="icon">🧠</div>
+        <h4>AI Quiz Tool</h4>
+        <p>Test your knowledge.</p>
+      </div>
+      <div class="tool-card" onclick="openTool('libraryTool')">
+        <div class="icon">📚</div>
+        <h4>Alphatekx Library</h4>
+        <p>Search for online books/stories.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-content hidden" id="builderCard">
+    <button onclick="closeTool('builderCard')">← Back to Tools</button>
+    <h4>Describe the website you want</h4>
+    <label>Project Name</label>
+    <input id="projectName" placeholder="Project Name">
+    <label>Client Name</label>
+    <input id="clientNameForSite" placeholder="Client Name">
+    <label>Website Description</label>
+    <textarea id="websitePrompt" rows="3" placeholder="Describe the website..."></textarea>
+    <button onclick="generateWebsite()">Generate Website</button>
+    <div class="btn-group">
+      <button class="btn alt" onclick="copyGeneratedWebsite()">Copy HTML</button>
+      <button class="btn alt" onclick="previewGeneratedWebsite()">Preview</button>
+    </div>
+    <h4>Generated Website Code:</h4>
+    <textarea id="generatedCode" rows="10" placeholder="Your generated website code will appear here"></textarea>
+    <iframe id="previewFrame" class="hidden"></iframe>
+    <p id="siteCountInfo" style="color:#facc15; margin-top:10px;">Websites generated: 0 / 5</p>
+  </div>
+
+  <div class="tool-content hidden" id="fileLinkTool">
+    <button onclick="closeTool('fileLinkTool')">← Back to Tools</button>
+    <h4>File-to-Link Converter</h4>
+    <p>Upload any image, video, audio, or document and get a working public link instantly.</p>
+    <div class="ftl-container">
+      <input type="file" id="fileInput">
+      <button id="generateLinkBtn" disabled>Get Public Link</button>
+      <div class="url-output" id="linkOutput"></div>
+      <img id="filePreview" class="ftl-preview" style="display:none;">
+      <video id="videoPreview" controls style="display:none;"></video>
+      <audio id="audioPreview" controls style="display:none;"></audio>
+      <div class="btn-group" id="actionButtons" style="display:none;"></div>
+      <div class="history">
+        <h5>Recent Links:</h5>
+        <div id="linkHistory"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-content hidden" id="aiAssistantTool">
+    <button onclick="closeTool('aiAssistantTool')">← Back to Tools</button>
+    <h4>AI Chat Assistant</h4>
+    <div id="chat-container">
+      <header>
+        AI Assistant
+        <button id="clear-btn">Clear</button>
+      </header>
+      <div id="chat-box"></div>
+      <div id="input-area">
+        <input type="text" id="user-input" placeholder="Type your message..." />
+        <button id="send-btn">➤</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="tool-content hidden" id="codeTool">
+    <button onclick="closeTool('codeTool')">← Back to Tools</button>
+    <h4>Code Minifier & Formatter</h4>
+    <p>Clean up or beautify your HTML, CSS, or JavaScript code instantly.</p>
+    <label>Code Input</label>
+    <textarea id="codeInput" rows="8" placeholder="Paste your HTML, CSS, or JavaScript code here..."></textarea>
+    <div class="btn-group">
+      <button onclick="minifyCode()">Minify Code</button>
+      <button class="btn alt" onclick="formatCode()">Format Code</button>
+      <button class="btn alt" onclick="copyOutputCode()">Copy Output</button>
+    </div>
+    <label style="margin-top: 15px;">Code Output</label>
+    <textarea id="codeOutput" rows="8" readonly placeholder="Processed code will appear here..."></textarea>
+  </div>
+
+  <div class="tool-content hidden" id="quizTool">
+    <button onclick="closeTool('quizTool')">← Back to Tools</button>
+    <h4>AI Quiz Tool</h4>
+    <p>Test your knowledge with 5 general knowledge questions!</p>
+    <div id="quiz-container">
+        <div class="loading">Initializing Quiz...</div>
+    </div>
+    <div style="margin-top: 15px; color: #facc15;">
+        <small>Questions powered by OpenTDB API.</small>
+    </div>
+  </div>
+
+  <div class="tool-content hidden" id="libraryTool">
+    <button onclick="closeTool('libraryTool')">← Back to Tools</button>
+    <h4>Alphatekx Library (Google Search)</h4>
+    <p>Search for PDF copies of stories or books and find a link to read them online via Google.</p>
+    <div id="searchContainer">
+      <input type="text" id="librarySearchBar" placeholder="Type your story or book title here...">
+      <button id="librarySearchBtn">Search</button>
+    </div>
+    <div class="books-container" id="booksContainer"></div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 AlphatekX Technologies — Daniel</p>
+</footer>
+
+<!-- Admin modal and public admin UI removed to prevent unauthorized access.
+     Admin actions (approve payments / rotate master code / view logs) are
+     now performed via server-side endpoints only. -->
+
+<script>
+/* ====== CONFIG: change your secret code here to whatever you will give users ====== */
+// const SECRET_CODE = "ALPHATEKX2025"; // <- MOVED to server environment (do NOT keep in frontend)
+
+const WEBSITE_BUILDER_API_KEY = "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";
+const IMGBB_API_KEY = "2dde1958c3db11b61421b8a23417a429";
+const AI_ASSISTANT_API_KEY = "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";
+
+/* --- NEW Function to copy OPay Number --- */
+function copyOpayNumber() {
+    const opayNumber = "7033497264"; // No spaces for cleaner copying
+    navigator.clipboard.writeText(opayNumber).then(() => {
+        alert("OPay account number copied to clipboard: " + opayNumber);
+    }).catch(err => {
+        console.error('Could not copy text: ', err);
+        alert("Failed to copy. Please manually select and copy the number.");
+    });
+}
+/* ------------------------------------------- */
+
+/* ---------- TOGGLE HAMBURGER MENU ---------- */
+function toggleMenu() {
+  const navLinks = document.querySelector('.nav-links');
+  navLinks.classList.toggle('active');
+}
+
+/* ---------- WhatsApp request form ---------- */
+function sendToWhatsApp() {
+  const name = document.getElementById("requestName").value.trim();
+  const contact = document.getElementById("requestContact").value.trim();
+  const desc = document.getElementById("requestDesc").value.trim();
+  if(!name || !contact || !desc){ alert("Please fill all fields before sending!"); return; }
+  const msg = `Hello Daniel,%0A%0AI want to request a website.%0AName: ${encodeURIComponent(name)}%0AContact: ${encodeURIComponent(contact)}%0ADescription: ${encodeURIComponent(desc)}`;
+  const waLink = `https://wa.me/2347082479932?text=${msg}`;
+  window.open(waLink, "_blank");
+  alert("Your request has been prepared for WhatsApp. Please send it to 07082479932.");
+}
+
+/* ---------- Payment proof submission (kept as before) ---------- */
+let proofSubmissions = [];
+function submitProof() {
+  const name = document.getElementById("payerName") ? document.getElementById("payerName").value.trim() : "";
+  const contact = document.getElementById("payerContact") ? document.getElementById("payerContact").value.trim() : "";
+  const txn = document.getElementById("txnId") ? document.getElementById("txnId").value.trim() : "";
+  const fileElem = document.getElementById("proofFile");
+  const file = fileElem && fileElem.files ? fileElem.files[0] : null;
+  if(!name || !contact || !file){ alert("Please provide your name, contact, and screenshot file."); return; }
+  const reader = new FileReader();
+  reader.onload = function(e){
+    proofSubmissions.push({ name, contact, txn, fileData: e.target.result, approved: false, code: "" });
+    document.getElementById("submitStatus").textContent = "Proof submitted! Admin will verify and give you a code.";
+    if(document.getElementById("payerName")) document.getElementById("payerName").value="";
+    if(document.getElementById("payerContact")) document.getElementById("payerContact").value="";
+    if(document.getElementById("txnId")) document.getElementById("txnId").value="";
+    if(document.getElementById("proofFile")) document.getElementById("proofFile").value="";
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---------- Unlock Website Builder & Tools (UPDATED to use server-side check) ---------- */
+async function unlockBuilder() {
+  const code = document.getElementById("accessCodeInput").value.trim();
+  const contact = document.getElementById("accessContactInput").value.trim();
+  if(!code || !contact){ alert("Please enter your approval code and contact."); return; }
+
+  try {
+    // changed path to Netlify Function
+    const resp = await fetch('/.netlify/functions/check-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, contact })
+    });
+    const data = await resp.json();
+    if (data && data.success) {
+      document.getElementById("lockedCard").classList.add("hidden");
+      document.getElementById("toolSelectionCard").classList.remove("hidden");
+      alert("Access granted! Select a tool to begin.");
+      // Ensure all tool content is hidden when tool selection shows
+      document.querySelectorAll('.tool-content').forEach(card => card.classList.add('hidden'));
+      initAIChat();
+      initLibraryTool();
+    } else {
+      alert(data && data.message ? data.message : "Invalid code. Make sure admin has approved your payment and you have the correct approval code.");
+    }
+  } catch(err) {
+    console.error(err);
+    alert("Error validating code. Check your internet connection.");
+  }
+}
+
+/* Note: ensure you removed any other references to SECRET_CODE or client-side admin controls.
+   Admin endpoints exist on the server and require proper admin authentication. */
+</script>
+
+</body>
+</html>
